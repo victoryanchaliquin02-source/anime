@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reproductor Anime Celeste Kawaii + Video + MiniPlayer Arrastrable Touch</title>
+  <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+P+One&family=Nunito:wght@700&display=swap" rel="stylesheet">
+  <style>
+body {
+  margin: 0;
+  font-family: 'Mochiy Pop P One', 'Nunito', Arial, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+.anime-bg {
+  position: fixed;
+  z-index: 0;
+  width: 100vw;
+  height: 100vh;
+  background: radial-gradient(circle at 20% 30%, #b6e3ff 0%, #a8d8ff 60%, #c2f0ff 100%);
+  background-size: 200% 200%;
+  animation: bgmove 6s infinite alternate;
+}
+@keyframes bgmove {
+  to { background-position: 100% 100%; }
+}
+.player-anime {
+  position: relative;
+  z-index: 2;
+  max-width: 430px;
+  margin: 40px auto 24px auto;
+  background: rgba(255,255,255,0.93);
+  border-radius: 30px;
+  box-shadow: 0 0 32px #a8d8ffaa, 0 6px 48px #b3dfff55;
+  padding: 24px 16px 16px 16px;
+  border: 2.5px solid #d4f1ff;
+}
+header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16px;
+  gap: 10px;
+  justify-content: center;
+}
+.logo-anime {
+  width: 42px;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px #a8c8ff88;
+}
+header h1 {
+  font-size: 1.8em;
+  color: #4a90e2;
+  text-shadow: 0 0 8px #fff7, 2px 2px 0 #d4f1ff;
+  font-family: 'Mochiy Pop P One', cursive;
+}
+.upload-section {
+  text-align: center;
+  margin-bottom: 18px;
+}
+.custom-upload {
+  border: 2px dashed #8cc8ff;
+  background: #e6f4ff;
+  color: #4a90e2;
+  font-size: 19px;
+  padding: 10px 24px;
+  border-radius: 24px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: bold;
+  transition: background 0.2s;
+  margin-bottom: 10px;
+  display: inline-block;
+}
+.custom-upload:hover {
+  background: #d4ebff;
+}
+.custom-upload input { display: none; }
+.kawaii-btn {
+  border: none;
+  background: linear-gradient(90deg,#e0f2ff 60%,#c2e6ff 100%);
+  color: #4a90e2;
+  border-radius: 18px;
+  padding: 9px 18px;
+  font-size: 17px;
+  font-family: inherit;
+  font-weight: bold;
+  margin: 2px 4px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px #b3dfff33;
+  transition: background 0.18s, color 0.18s, transform 0.13s;
+}
+.kawaii-btn:hover {
+  background: linear-gradient(90deg,#d4ebff 80%,#b3dfff 100%);
+  color: #3a7bc8;
+  transform: scale(1.07);
+}
+.kawaii-input {
+  background: #e0f2ff;
+  color: #4a90e2;
+  border: 2px solid #8cc8ff;
+  border-radius: 14px;
+  padding: 8px;
+  margin: 6px 0;
+  outline: none;
+  width: 85%;
+  font-size: 15px;
+  font-family: inherit;
+}
+.playlist-manager {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+  align-items: center;
+  justify-content: center;
+}
+.player-section { text-align: center; }
+.cover-anime {
+  position: relative;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.cover-anime img {
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #8cc8ff;
+  box-shadow: 0 0 14px #d4f1ff, 0 2px 18px #b3dfff55;
+  background: #e0f2ff;
+  z-index: 2;
+  position: relative;
+}
+#videoPlayer {
+  border-radius: 50%;
+  width: 128px;
+  height: 128px;
+  object-fit: cover;
+  box-shadow: 0 0 14px #d4f1ff, 0 2px 18px #b3dfff55;
+  background: #e0f2ff;
+  display: none;
+  position: relative;
+  z-index: 2;
+}
+.cat-ears {
+  position: absolute;
+  left: 19px; top: -22px;
+  width: 90px; height: 38px;
+  z-index: 3;
+  pointer-events: none;
+}
+.cat-ears:before, .cat-ears:after {
+  content: "";
+  display: block;
+  position: absolute;
+  width: 38px; height: 38px;
+  background: #e0f2ff;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  border: 3px solid #4a90e2;
+  box-shadow: 0 0 12px #d4f1ffaa;
+}
+.cat-ears:before {
+  left: 0; top: 0; transform: rotate(-22deg);
+}
+.cat-ears:after {
+  right: 0; top: 0; transform: rotate(22deg);
+}
+#visualizer {
+  position: absolute;
+  left: 0; bottom: -22px;
+  width: 128px;
+  height: 32px;
+  background: transparent;
+  border-radius: 0 0 50px 50px;
+  z-index: 1;
+}
+.current-info h2 {
+  font-size: 20px;
+  color: #4a90e2;
+  margin: 4px 0;
+  font-family: 'Mochiy Pop P One', cursive;
+}
+.current-info p {
+  font-size: 15px;
+  color: #5a9eff;
+  margin: 0 0 8px 0;
+  font-family: 'Nunito', sans-serif;
+}
+.modern-controls-anime {
+  background: linear-gradient(90deg,#e0f2ff 60%,#c2e6ff 100%);
+  border-radius: 44px;
+  padding: 16px 24px 14px 24px;
+  margin: 16px 0 12px 0;
+  box-shadow: 0 4px 24px #d4f1ff55;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.modern-controls-anime #progressBar {
+  width: 98%;
+  accent-color: #4a90e2;
+  margin-bottom: 10px;
+  height: 7px;
+  border-radius: 6px;
+  background: #d4f1ff;
+  box-shadow: 0 1px 5px #8cc8ff44;
+}
+.button-row-anime {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+}
+.icon-btn-anime {
+  background: #e0f2ff;
+  border: none;
+  outline: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2em;
+  color: #4a90e2;
+  box-shadow: 0 2px 8px #d4f1ff55;
+  transition: background 0.15s, box-shadow 0.15s, transform 0.12s;
+  position: relative;
+}
+.icon-btn-anime:hover, .icon-btn-anime:active, .icon-btn-anime.active {
+  background: #c2e6ff;
+  box-shadow: 0 2px 14px #8cc8ffaa;
+  color: #3a7bc8;
+  transform: scale(1.10);
+}
+.play-main-anime {
+  width: 62px !important;
+  height: 62px !important;
+  background: #e0f2ff;
+  box-shadow: 0 2px 14px #d4f1ffbb;
+  border: 2px solid #d4f1ff;
+  font-size: 2.2em;
+  color: #5a9eff;
+}
+.cat-play {
+  position: relative;
+  z-index: 2;
+}
+.cat-play:before, .cat-play:after {
+  content: '';
+  position: absolute;
+  top: -16px;
+  width: 14px; height: 14px;
+  background: #d4f1ff;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  border: 2px solid #4a90e2;
+  z-index: 1;
+}
+.cat-play:before { left: -12px; transform: rotate(-18deg);}
+.cat-play:after { right: -12px; transform: rotate(18deg);}
+.volume-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  justify-content: center;
+}
+#volumeBar {
+  width: 100px;
+  accent-color: #5a9eff;
+}
+.playlist-section {
+  margin-top: 12px;
+}
+.playlist-section h3 {
+  color: #4a90e2;
+  font-size: 18px;
+  margin-bottom: 8px;
+  text-shadow: 0 0 4px #fff7;
+}
+ul#musicList {
+  list-style: none;
+  padding: 0;
+  max-height: 140px;
+  overflow-y: auto;
+  background: #fff7;
+  border-radius: 18px;
+  box-shadow: 0 2px 12px #d4f1ff55;
+}
+ul#musicList li {
+  padding: 6px 8px;
+  cursor: pointer;
+  border-bottom: 1px solid #e0f2ff;
+  color: #5a9eff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  font-family: 'Nunito', sans-serif;
+}
+ul#musicList li.selected {
+  background: linear-gradient(90deg,#d4f1ff 60%,#c2e6ff 100%);
+  color: #4a90e2;
+  font-weight: bold;
+  border-radius: 12px;
+}
+ul#musicList li span {
+  font-size: 18px;
+}
+ul#musicList li .addToPlaylistBtn {
+  background: linear-gradient(90deg, #d4f1ff 60%, #c2e6ff 100%);
+  color: #4a90e2;
+  border: none;
+  border-radius: 16px;
+  padding: 2px 8px;
+  cursor: pointer;
+  font-size: 14px;
+  box-shadow: 0 1px 4px #d4f1ff44;
+  margin-left: 4px;
+  transition: background 0.2s, transform 0.2s;
+}
+ul#musicList li .addToPlaylistBtn:hover {
+  background: linear-gradient(90deg, #e0f2ff 80%, #c2e6ff 100%);
+  color: #5a9eff;
+  transform: scale(1.08);
+}
+/* Mini reproductor flotante */
+.mini-player-anime {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  width: 210px;
+  background: linear-gradient(120deg,#e0f2ff 60%,#c2e6ff 100%);
+  border-radius: 22px;
+  box-shadow: 0 6px 28px #d4f1ffbb, 0 2px 12px #b3dfff55;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  z-index: 9999;
+  padding: 12px 14px;
+  transition: box-shadow 0.2s, transform 0.2s;
+  font-family: 'Mochiy Pop P One', 'Nunito', Arial, sans-serif;
+}
+.mini-player-anime:hover {
+  box-shadow: 0 10px 32px #8cc8ffee, 0 4px 24px #b3dfff77;
+  transform: scale(1.03);
+}
+.mini-cover img, .mini-cover video {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 3px solid #8cc8ff;
+  box-shadow: 0 0 10px #d4f1ffbb;
+  background: #e0f2ff;
+}
+.mini-info {
+  flex:1;
+  margin-left: 12px;
+  font-size: 1em;
+  color: #4a90e2;
+  font-family: 'Mochiy Pop P One', cursive;
+}
+.mini-controls button {
+  border: none;
+  background: #e0f2ff;
+  border-radius: 50%;
+  padding: 5px 9px;
+  margin: 0 2px;
+  font-size: 1.3em;
+  color: #5a9eff;
+  box-shadow: 0 1px 4px #d4f1ff44;
+  cursor: pointer;
+  transition: background 0.13s, transform 0.13s;
+}
+.mini-controls button:hover {
+  background: #c2e6ff;
+  color: #4a90e2;
+  transform: scale(1.1);
+}
+.mini-close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  background: none;
+  border: none;
+  font-size: 1.2em;
+  color: #4a90e2;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: background 0.13s;
+}
+.mini-close:hover {
+  background: #d4f1ff;
+}
+@media (max-width:480px){
+  .player-anime { max-width: 99vw; padding: 8px 2vw 8px 2vw; }
+  .cover-anime img, #visualizer { width: 90vw; min-width: 100px; max-width: 99vw; }
+  .modern-controls-anime { padding: 10px 2vw 10px 2vw; }
+  .button-row-anime { gap: 8px; }
+  .icon-btn-anime { width: 32px; height: 32px; font-size: 1.3em; }
+  .play-main-anime { width: 44px !important; height: 44px !important; font-size: 1.5em; }
+  .mini-player-anime { width: 98vw; left: 1vw; right: auto; bottom: 8px; padding: 6px 3vw;}
+  .mini-info { font-size: .94em;}
+}
+  </style>
+</head>
+<body>
+  <div class="anime-bg"></div>
+  <div class="player-anime">
+    <header>
+      <img src="logo-anime.png" alt="Logo Anime" class="logo-anime" />
+      <h1>Anime Music Player</h1>
+    </header>
+    <section class="upload-section">
+      <label for="fileInput" class="custom-upload kawaii-btn">
+        <span>🌊 Elige tus canciones o videos</span>
+        <input type="file" id="fileInput" accept="audio/*,video/*" multiple />
+      </label>
+      <input type="text" id="searchInput" placeholder="Buscar..." class="kawaii-input" />
+      <button id="showFavBtn" class="kawaii-btn">💙 Favoritos</button>
+      <button id="showAllBtn" class="kawaii-btn">🌀 Todas</button>
+    </section>
+    <section class="playlist-manager">
+      <select id="playlistSelect" class="kawaii-input"></select>
+      <button id="createPlaylistBtn" class="kawaii-btn">✨ Nueva Playlist</button>
+      <button id="deletePlaylistBtn" class="kawaii-btn">🗑️ Eliminar</button>
+    </section>
+    <section class="player-section">
+      <div class="cover-anime">
+        <img id="coverImg" src="cover-default.png" alt="Portada" />
+        <video id="videoPlayer" controls poster="cover-default.png"></video>
+        <div class="cat-ears"></div>
+        <canvas id="visualizer" width="128" height="32"></canvas>
+      </div>
+      <div class="current-info">
+        <h2 id="songTitle">Sin archivo</h2>
+        <p id="songArtist">-</p>
+      </div>
+      <audio id="audioPlayer"></audio>
+      <div class="modern-controls-anime">
+        <input type="range" id="progressBar" value="0" min="0" max="100" step="1">
+        <div class="button-row-anime">
+          <button id="shuffleBtn" title="Aleatorio" class="icon-btn-anime"><span>🔀</span></button>
+          <button id="prevBtn" title="Anterior" class="icon-btn-anime"><span>⏮️</span></button>
+          <button id="playBtn" title="Reproducir" class="icon-btn-anime play-main-anime"><span class="cat-play">▶️</span></button>
+          <button id="pauseBtn" title="Pausar" class="icon-btn-anime play-main-anime" style="display:none;"><span class="cat-play">⏸️</span></button>
+          <button id="nextBtn" title="Siguiente" class="icon-btn-anime"><span>⏭️</span></button>
+          <button id="repeatBtn" title="Repetir" class="icon-btn-anime"><span>🔁</span></button>
+        </div>
+      </div>
+      <div class="volume-container">
+        <span>🔊</span>
+        <input type="range" id="volumeBar" min="0" max="1" step="0.01" value="1">
+      </div>
+    </section>
+    <section class="playlist-section">
+      <h3 id="playlistTitle">Lista de archivos</h3>
+      <ul id="musicList"></ul>
+    </section>
+  </div>
+  <!-- Mini reproductor flotante -->
+  <div id="miniPlayer" class="mini-player-anime">
+    <div class="mini-cover">
+      <img id="miniCoverImg" src="cover-default.png" alt="Portada" />
+      <video id="miniVideo" style="display:none; width:48px; height:48px; border-radius:50%;" poster="cover-default.png"></video>
+    </div>
+    <div class="mini-info">
+      <span id="miniSongTitle">Sin archivo</span>
+    </div>
+    <div class="mini-controls">
+      <button id="miniPrevBtn">⏮️</button>
+      <button id="miniPlayBtn">▶️</button>
+      <button id="miniPauseBtn" style="display:none;">⏸️</button>
+      <button id="miniNextBtn">⏭️</button>
+    </div>
+    <button id="miniCloseBtn" class="mini-close">✖️</button>
+  </div>
+  <script>
+const fileInput = document.getElementById('fileInput');
+const musicList = document.getElementById('musicList');
+const audioPlayer = document.getElementById('audioPlayer');
+const videoPlayer = document.getElementById('videoPlayer');
+const prevBtn = document.getElementById('prevBtn');
+const playBtn = document.getElementById('playBtn');
+const pauseBtn = document.getElementById('pauseBtn');
+const nextBtn = document.getElementById('nextBtn');
+const songTitle = document.getElementById('songTitle');
+const songArtist = document.getElementById('songArtist');
+const coverImg = document.getElementById('coverImg');
+const progressBar = document.getElementById('progressBar');
+const repeatBtn = document.getElementById('repeatBtn');
+const shuffleBtn = document.getElementById('shuffleBtn');
+const volumeBar = document.getElementById('volumeBar');
+const searchInput = document.getElementById('searchInput');
+const showFavBtn = document.getElementById('showFavBtn');
+const showAllBtn = document.getElementById('showAllBtn');
+const playlistTitle = document.getElementById('playlistTitle');
+const visualizer = document.getElementById('visualizer');
+const playlistSelect = document.getElementById('playlistSelect');
+const createPlaylistBtn = document.getElementById('createPlaylistBtn');
+const deletePlaylistBtn = document.getElementById('deletePlaylistBtn');
+// Mini player
+const miniPlayer = document.getElementById('miniPlayer');
+const miniCoverImg = document.getElementById('miniCoverImg');
+const miniVideo = document.getElementById('miniVideo');
+const miniSongTitle = document.getElementById('miniSongTitle');
+const miniPlayBtn = document.getElementById('miniPlayBtn');
+const miniPauseBtn = document.getElementById('miniPauseBtn');
+const miniNextBtn = document.getElementById('miniNextBtn');
+const miniPrevBtn = document.getElementById('miniPrevBtn');
+const miniCloseBtn = document.getElementById('miniCloseBtn');
+
+let songs = [];
+let filteredSongs = [];
+let currentIndex = 0;
+let isPlaying = false;
+let isRepeat = false;
+let isShuffle = false;
+let playlists = {};
+let currentPlaylist = 'Todas';
+
+function loadPlaylists() {
+  try {
+    playlists = JSON.parse(localStorage.getItem('playlists') || '{}');
+  } catch { playlists = {}; }
+  if (!playlists['Todas']) playlists['Todas'] = [];
+  updatePlaylistSelect();
+  selectPlaylist(currentPlaylist);
+}
+function savePlaylists() {
+  localStorage.setItem('playlists', JSON.stringify(playlists));
+}
+function updatePlaylistSelect() {
+  playlistSelect.innerHTML = '';
+  Object.keys(playlists).forEach(name => {
+    let opt = document.createElement('option');
+    opt.value = name;
+    opt.textContent = name;
+    playlistSelect.appendChild(opt);
+  });
+  playlistSelect.value = currentPlaylist;
+}
+function selectPlaylist(name) {
+  currentPlaylist = name;
+  playlistSelect.value = name;
+  filterSongs();
+}
+playlistSelect.addEventListener('change', () => {
+  selectPlaylist(playlistSelect.value);
+});
+createPlaylistBtn.addEventListener('click', () => {
+  let name = prompt('Nombre de la nueva playlist:');
+  if (name && !playlists[name]) {
+    playlists[name] = [];
+    savePlaylists();
+    updatePlaylistSelect();
+    selectPlaylist(name);
+  }
+});
+deletePlaylistBtn.addEventListener('click', () => {
+  if (currentPlaylist === 'Todas') return alert('No puedes eliminar la playlist principal.');
+  if (confirm('¿Eliminar playlist "'+currentPlaylist+'"?')) {
+    delete playlists[currentPlaylist];
+    savePlaylists();
+    updatePlaylistSelect();
+    selectPlaylist('Todas');
+  }
+});
+
+function resetPlayer() {
+  songTitle.textContent = 'Sin archivo';
+  songArtist.textContent = '-';
+  coverImg.src = 'cover-default.png';
+  videoPlayer.src = '';
+  videoPlayer.style.display = 'none';
+  audioPlayer.src = '';
+  audioPlayer.style.display = '';
+  coverImg.style.display = '';
+  progressBar.value = 0;
+  isPlaying = false;
+}
+
+fileInput.addEventListener('change', function() {
+  songs = Array.from(fileInput.files).map((file, idx) => ({
+    file,
+    name: file.name,
+    idx,
+    id: file.name + '-' + file.size,
+    type: file.type
+  }));
+  playlists['Todas'] = songs.map(s=>s.id);
+  savePlaylists();
+  currentIndex = 0;
+  filterSongs();
+  if (filteredSongs.length > 0) {
+    playSong(0);
+  } else {
+    resetPlayer();
+  }
+});
+
+searchInput.addEventListener('input', filterSongs);
+showFavBtn.addEventListener('click', () => {
+  filterSongs();
+});
+showAllBtn.addEventListener('click', () => {
+  filterSongs();
+});
+function filterSongs() {
+  const q = searchInput.value?.toLowerCase() || "";
+  let baseIds = playlists[currentPlaylist] || [];
+  let baseSongs = songs.filter(s => baseIds.includes(s.id));
+  filteredSongs = baseSongs.filter(s => s.name.toLowerCase().includes(q));
+  if (filteredSongs.length === 0) resetPlayer();
+  renderMusicList();
+}
+
+function renderMusicList() {
+  musicList.innerHTML = '';
+  filteredSongs.forEach((song, index) => {
+    const li = document.createElement('li');
+    let icon = song.type.startsWith('video/') ? '🎬' : '🎶';
+    li.innerHTML = `<span>${icon}</span> ${song.name}
+    <button class="addToPlaylistBtn kawaii-btn" title="Agregar a playlist">➕</button>`;
+    if(index === currentIndex) li.classList.add('selected');
+    li.addEventListener('click', () => playSong(index));
+    li.querySelector('.addToPlaylistBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      addToPlaylist(song.id);
+    });
+    musicList.appendChild(li);
+  });
+}
+
+function playSong(index) {
+  if (filteredSongs.length === 0) return;
+  currentIndex = index;
+  const song = filteredSongs[index];
+  if (!song) return;
+  if (song.file.type.startsWith('video/')) {
+    videoPlayer.src = URL.createObjectURL(song.file);
+    videoPlayer.style.display = '';
+    coverImg.style.display = 'none';
+    audioPlayer.pause();
+    audioPlayer.style.display = 'none';
+    videoPlayer.play();
+  } else {
+    audioPlayer.src = URL.createObjectURL(song.file);
+    audioPlayer.style.display = '';
+    coverImg.style.display = '';
+    videoPlayer.pause();
+    videoPlayer.style.display = 'none';
+    audioPlayer.play();
+  }
+  updateSongUI(song);
+  renderMusicList();
+}
+
+function updateSongUI(song) {
+  songTitle.textContent = song.name;
+  songArtist.textContent = song.file.type.startsWith('video/') ? 'Video' : 'Audio';
+  coverImg.src = 'cover-default.png';
+}
+
+function addToPlaylist(id) {
+  let plnames = Object.keys(playlists).filter(n => n !== currentPlaylist && n !== 'Todas');
+  if (plnames.length === 0) return alert('Crea una playlist primero.');
+  let name = prompt('Agrega a playlist:\n' + plnames.join('\n'));
+  if (name && playlists[name]) {
+    if (!playlists[name].includes(id)) {
+      playlists[name].push(id);
+      savePlaylists();
+      alert('Agregado a "'+name+'"');
+    } else {
+      alert('Ya está en la playlist "'+name+'"');
+    }
+  }
+}
+
+// --- BOTONES MODERNOS FUNCIONALES ---
+playBtn.addEventListener('click', () => {
+  const song = filteredSongs[currentIndex];
+  if (song && song.file.type.startsWith('video/')) {
+    videoPlayer.play();
+  } else if (audioPlayer.src) {
+    audioPlayer.play();
+  }
+  playBtn.style.display = 'none';
+  pauseBtn.style.display = '';
+});
+pauseBtn.addEventListener('click', () => {
+  const song = filteredSongs[currentIndex];
+  if (song && song.file.type.startsWith('video/')) {
+    videoPlayer.pause();
+  } else {
+    audioPlayer.pause();
+  }
+  playBtn.style.display = '';
+  pauseBtn.style.display = 'none';
+});
+prevBtn.addEventListener('click', () => {
+  if (filteredSongs.length === 0) return;
+  currentIndex = (currentIndex - 1 + filteredSongs.length) % filteredSongs.length;
+  playSong(currentIndex);
+});
+nextBtn.addEventListener('click', () => {
+  if (filteredSongs.length === 0) return;
+  currentIndex = (currentIndex + 1) % filteredSongs.length;
+  playSong(currentIndex);
+});
+shuffleBtn.addEventListener('click', () => {
+  isShuffle = !isShuffle;
+  shuffleBtn.classList.toggle('active', isShuffle);
+});
+repeatBtn.addEventListener('click', () => {
+  isRepeat = !isRepeat;
+  repeatBtn.classList.toggle('active', isRepeat);
+});
+
+audioPlayer.addEventListener('ended', nextBtn.click);
+videoPlayer.addEventListener('ended', nextBtn.click);
+
+audioPlayer.addEventListener('timeupdate', () => {
+  if (audioPlayer.duration) {
+    progressBar.value = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+  }
+});
+videoPlayer.addEventListener('timeupdate', () => {
+  if (videoPlayer.duration) {
+    progressBar.value = (videoPlayer.currentTime / videoPlayer.duration) * 100;
+  }
+});
+progressBar.addEventListener('input', () => {
+  if (videoPlayer.style.display !== 'none' && videoPlayer.duration) {
+    videoPlayer.currentTime = (progressBar.value / 100) * videoPlayer.duration;
+  } else if (audioPlayer.duration) {
+    audioPlayer.currentTime = (progressBar.value / 100) * audioPlayer.duration;
+  }
+});
+volumeBar.addEventListener('input', () => {
+  audioPlayer.volume = volumeBar.value;
+  videoPlayer.volume = volumeBar.value;
+  localStorage.setItem('playerVolume', volumeBar.value);
+});
+audioPlayer.volume = parseFloat(localStorage.getItem('playerVolume') || "1");
+videoPlayer.volume = audioPlayer.volume;
+volumeBar.value = audioPlayer.volume;
+
+// --- MINI PLAYER ---
+function updateMiniPlayer(song) {
+  if (song && song.file.type.startsWith('video/')) {
+    miniVideo.src = URL.createObjectURL(song.file);
+    miniVideo.style.display = '';
+    miniCoverImg.style.display = 'none';
+    miniVideo.play();
+  } else {
+    miniCoverImg.src = 'cover-default.png';
+    miniCoverImg.style.display = '';
+    miniVideo.pause();
+    miniVideo.style.display = 'none';
+  }
+  miniSongTitle.textContent = song?.name || 'Sin archivo';
+}
+function syncMiniPlayerState(isPlaying) {
+  miniPlayBtn.style.display = isPlaying ? 'none' : '';
+  miniPauseBtn.style.display = isPlaying ? '' : 'none';
+}
+miniPlayBtn.addEventListener('click', ()=>{ playBtn.click(); });
+miniPauseBtn.addEventListener('click', ()=>{ pauseBtn.click(); });
+miniNextBtn.addEventListener('click', ()=>{ nextBtn.click(); });
+miniPrevBtn.addEventListener('click', ()=>{ prevBtn.click(); });
+miniCloseBtn.addEventListener('click', ()=>{ miniPlayer.style.display='none'; });
+miniPlayer.style.display = 'flex';
+audioPlayer.addEventListener('play', ()=>{ syncMiniPlayerState(true); });
+audioPlayer.addEventListener('pause', ()=>{ syncMiniPlayerState(false); });
+videoPlayer.addEventListener('play', ()=>{ syncMiniPlayerState(true); });
+videoPlayer.addEventListener('pause', ()=>{ syncMiniPlayerState(false); });
+audioPlayer.addEventListener('loadeddata', ()=>{
+  let song = filteredSongs[currentIndex];
+  updateMiniPlayer(song);
+});
+videoPlayer.addEventListener('loadeddata', ()=>{
+  let song = filteredSongs[currentIndex];
+  updateMiniPlayer(song);
+});
+updateMiniPlayer();
+syncMiniPlayerState(false);
+
+loadPlaylists();
+resetPlayer();
+
+// --- Mini player arrastrable: mouse y touch ---
+let isDragging = false;
+let offsetX = 0, offsetY = 0;
+
+// Mouse
+miniPlayer.addEventListener('mousedown', function(e) {
+  if (e.target.closest('button')) return;
+  isDragging = true;
+  offsetX = e.clientX - miniPlayer.getBoundingClientRect().left;
+  offsetY = e.clientY - miniPlayer.getBoundingClientRect().top;
+  miniPlayer.style.transition = 'none';
+});
+
+document.addEventListener('mousemove', function(e) {
+  if (!isDragging) return;
+  let x = e.clientX - offsetX;
+  let y = e.clientY - offsetY;
+  x = Math.max(0, Math.min(window.innerWidth - miniPlayer.offsetWidth, x));
+  y = Math.max(0, Math.min(window.innerHeight - miniPlayer.offsetHeight, y));
+  miniPlayer.style.left = x + 'px';
+  miniPlayer.style.top = y + 'px';
+  miniPlayer.style.right = 'auto';
+  miniPlayer.style.bottom = 'auto';
+});
+
+document.addEventListener('mouseup', function() {
+  if (isDragging) {
+    isDragging = false;
+    miniPlayer.style.transition = '';
+  }
+});
+
+// Touch
+miniPlayer.addEventListener('touchstart', function(e) {
+  if (e.target.closest('button')) return;
+  isDragging = true;
+  const touch = e.touches[0];
+  offsetX = touch.clientX - miniPlayer.getBoundingClientRect().left;
+  offsetY = touch.clientY - miniPlayer.getBoundingClientRect().top;
+  miniPlayer.style.transition = 'none';
+}, {passive:false});
+
+document.addEventListener('touchmove', function(e) {
+  if (!isDragging) return;
+  const touch = e.touches[0];
+  let x = touch.clientX - offsetX;
+  let y = touch.clientY - offsetY;
+  x = Math.max(0, Math.min(window.innerWidth - miniPlayer.offsetWidth, x));
+  y = Math.max(0, Math.min(window.innerHeight - miniPlayer.offsetHeight, y));
+  miniPlayer.style.left = x + 'px';
+  miniPlayer.style.top = y + 'px';
+  miniPlayer.style.right = 'auto';
+  miniPlayer.style.bottom = 'auto';
+}, {passive:false});
+
+document.addEventListener('touchend', function() {
+  if (isDragging) {
+    isDragging = false;
+    miniPlayer.style.transition = '';
+  }
+});
+
+// Inicializa en esquina inferior derecha
+miniPlayer.style.left = '';
+miniPlayer.style.top = '';
+miniPlayer.style.right = '22px';
+miniPlayer.style.bottom = '22px';
+  </script>
+</body>
+</html>
